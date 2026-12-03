@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>境界検問所 - 人間判定プロトコル</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="checkpoint-shell">
+    <!-- ヘッダー -->
+    <header class="hud-bar">
+      <div class="hud-title">
+        <span class="rec-dot"></span>
+        <div>
+          <h1>境界検問所：人間判定プロトコル</h1>
+          <p class="hud-sub">SECTOR-09 NIGHT WATCH // 見た目・検査・尋問で擬態体を見抜け</p>
+        </div>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric">
+          <span class="m-label">訪問者</span>
+          <span id="hud-visitor" class="m-val">1 / 6</span>
+        </div>
+        <div class="metric">
+          <span class="m-label">正答数</span>
+          <span id="hud-correct" class="m-val good">0</span>
+        </div>
+        <div class="metric">
+          <span class="m-label">誤判定</span>
+          <span id="hud-wrong" class="m-val danger">0</span>
+        </div>
+        <button id="btn-sound" class="btn-sound" title="効果音切り替え">🔊 音ON</button>
+      </div>
+    </header>
+
+    <!-- 緊急速報ティッカー -->
+    <div class="ticker-bar">
+      <span class="ticker-badge">📻 監視無線</span>
+      <span id="ticker-text" class="ticker-text">今夜の天候: 冷たい雨（外気温 4℃）／ 第1〜4区の最新情報を照合せよ</span>
+    </div>
+
+    <!-- メイン画面 -->
+    <main class="desk-grid">
+      <!-- 左：監視ウィンドウ（見た目＆検査ツール） -->
+      <section class="panel booth-panel">
+        <div class="panel-head">
+          <h2>検問ブース [CAM-04]</h2>
+          <span id="booth-mode-tag" class="mode-tag">通常視界</span>
+        </div>
+
+        <div id="booth-viewport" class="booth-viewport">
+          <!-- マグショット風背景目盛り -->
+          <div class="mugshot-grid"></div>
+          <!-- 四隅のカメラレティクル -->
+          <div class="reticle tl"></div>
+          <div class="reticle tr"></div>
+          <div class="reticle bl"></div>
+          <div class="reticle br"></div>
+
+          <!-- キャラクターSVG -->
+          <div id="character-stage" class="character-stage"></div>
+
+          <!-- 走査線＆ガラス反射 -->
+          <div class="scan-overlay"></div>
+          <div class="cam-timestamp" id="cam-timestamp">REC ● 02:14:00</div>
+
+          <!-- サーモ・拡大鏡オーバーレイ -->
+          <div id="thermo-readout" class="thermo-readout hidden">体温: 36.4℃</div>
+          <div id="hand-inset" class="hand-inset hidden">
+            <div class="hand-title">腕・手元の拡大</div>
+            <div id="hand-visual" class="hand-visual"></div>
+          </div>
+          <!-- 隔離シャッター演出 -->
+          <div id="shutter-fx" class="shutter-fx"></div>
+        </div>
+
+        <!-- 検査ツール -->
+        <div class="tools-bar">
+          <button class="tool-btn active" data-tool="normal">👁️ 通常視界</button>
+          <button class="tool-btn" data-tool="light">🔦 ペンライト（瞳）</button>
+          <button class="tool-btn" data-tool="thermo">🌡️ サーモ（体温）</button>
+          <button class="tool-btn" data-tool="neck">🔍 拡大鏡（首）</button>
+          <button class="tool-btn" data-tool="arm">🔍 拡大鏡（腕・手）</button>
+        </div>
+
+        <!-- 身分証カード -->
+        <div class="id-card">
+          <div class="id-header">
+            <span>🪪 市民通行証 / CITIZEN ID</span>
+            <span id="id-code" class="id-code">#0000</span>
+          </div>
+          <div class="id-layout">
+            <div class="id-photo-box" id="id-photo-box">👤</div>
+            <div class="id-body">
+              <div class="id-row"><span>氏名:</span><strong id="id-name">-</strong></div>
+              <div class="id-row"><span>生年:</span><strong id="id-birth">-</strong></div>
+              <div class="id-row"><span>居住区:</span><strong id="id-district">-</strong></div>
+              <div class="id-row"><span>特徴:</span><strong id="id-trait">-</strong></div>
+            </div>
+          </div>
+          <div class="id-barcode">||| || |||| | ||| || |||| |||</div>
+        </div>
+      </section>
+
+      <!-- 右：尋問＆判定パネル -->
+      <section class="panel interrogate-panel">
+        <div class="panel-head">
+          <h2>尋問ターミナル</h2>
+          <span id="questions-left" class="q-pill">残り質問: 3回</span>
+        </div>
+
+        <!-- 相手の発言ログ -->
+        <div id="chat-log" class="chat-log"></div>
+
+        <!-- 質問ボタン -->
+        <div class="question-box">
+          <div class="q-box-title">質問を選ぶ（1人につき3回まで）</div>
+          <div id="question-buttons" class="question-buttons"></div>
+        </div>
+
+        <!-- メモ・違和感チェック -->
+        <div class="memo-strip">
+          <span>📋 検問指針: 寒さや怪我で数値・外見が乱れる人間もいる。検査で見つけた違和感は<strong>必ず質問で裏付けを取れ</strong>。</span>
+        </div>
+
+        <!-- 最終判定 -->
+        <div class="verdict-bar">
+          <button id="btn-approve" class="btn btn-approve">✅ 人間だ（通過許可）</button>
+          <button id="btn-reject" class="btn btn-reject">🚨 人間ではない（隔離）</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 判定結果 / シフト終了モーダル -->
+  <div id="result-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div id="res-stamp" class="res-stamp">APPROVED</div>
+      <div id="res-badge" class="res-badge">VERDICT</div>
+      <div id="res-shout" class="res-shout">インゾーン！！</div>
+      <h2 id="res-title">判定結果</h2>
+      <p id="res-truth" class="res-truth"></p>
+      <div id="res-clues" class="res-clues"></div>
+      <button id="res-next-btn" class="btn btn-next">次の訪問者へ</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
